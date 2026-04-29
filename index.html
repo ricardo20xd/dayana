@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Para Dayana</title>
+    <style>
+        body { margin: 0; background-color: #000; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        canvas { display: block; }
+
+        #header-cancion {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #titulo-reproduccion {
+            color: #fff;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #ff0066, 0 0 20px #ff0066;
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        #mensaje-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .frase {
+            color: white;
+            font-size: 2.8rem;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 20, 147, 0.9), 0 0 40px rgba(255, 20, 147, 0.4);
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: opacity 1.8s ease-in-out;
+        }
+
+        #reproductor {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px;
+            border-radius: 40px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        button {
+            background: rgba(255, 20, 147, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background: rgba(255, 20, 147, 0.7);
+            transform: scale(1.08);
+            border-color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header-cancion">
+        <h1 id="titulo-reproduccion"></h1>
+    </div>
+
+    <div id="mensaje-container">
+        <div class="frase">Dayana, me encantas</div>
+        <div class="frase">Me encanta tu sonrisa</div>
+        <div class="frase">Me encanta tu mirada</div>
+        <div class="frase">Amo tu forma de ser</div>
+        <div class="frase">Cada momento contigo es especial</div>
+        <div class="frase">Eres lo más lindo de mi vida</div>
+        <div class="frase">Me encantan tus ojitos</div>
+        <div class="frase">No dejo de pensar en ti</div>
+        <div class="frase">Me gusta todo de ti</div>
+        <div class="frase">I Love You</div>
+    </div>
+
+    <div id="reproductor">
+        <button onclick="playMusic(0)">Música 1</button>
+        <button onclick="playMusic(1)">Música 2</button>
+        <button onclick="playMusic(2)">Música 3</button>
+        <button onclick="playMusic(3)">Música 4</button>
+        <button onclick="playMusic(4)">Música 5</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // 1. CONFIGURACIÓN CANCIONES (SIN CARPETA)
+        const infoCanciones = [
+            { nombre: "CUCO - MELTING", file: "cancion1.mp3" },
+            { nombre: "ME SOBRAN LAS PALABRAS - ZACARIAS FERREIRA", file: "cancion2.mp3" },
+            { nombre: "ME CAMBIASTE LA VIDA - RIO ROMA", file: "cancion3.mp3" },
+            { nombre: "EMMANUEL CORTEZ - AMOR", file: "cancion4.mp3" },
+            { nombre: "d4VD - HERE WITH ME", file: "cancion5.mp3" }
+        ];
+
+        const reproductores = infoCanciones.map(c => new Audio(c.file));
+        let actual = null;
+        const displayTitulo = document.getElementById('titulo-reproduccion');
+
+        function playMusic(i) {
+            if (actual) { actual.pause(); actual.currentTime = 0; }
+            actual = reproductores[i];
+            actual.play();
+            displayTitulo.innerText = infoCanciones[i].nombre;
+        }
+
+        // 2. ESCENA 3D CORAZONES
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(5, 5);
+        heartShape.bezierCurveTo(5, 5, 4, 0, 0, 0);
+        heartShape.bezierCurveTo(-6, 0, -6, 7, -6, 7);
+        heartShape.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+        heartShape.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
+        heartShape.bezierCurveTo(16, 7, 16, 0, 10, 0);
+        heartShape.bezierCurveTo(7, 0, 5, 5, 5, 5);
+
+        const geometry = new THREE.ExtrudeGeometry(heartShape, { depth: 2, bevelEnabled: true, bevelSize: 1, bevelThickness: 1 });
+        geometry.scale(0.06, 0.06, 0.06);
+        geometry.center();
+
+        const hearts = [];
+        for (let i = 0; i < 150; i++) {
+            const material = new THREE.MeshPhongMaterial({ 
+                color: new THREE.Color(`hsl(${Math.random() * 30 + 330}, 100%, 65%)`),
+                shininess: 100
+            });
+            const heartMesh = new THREE.Mesh(geometry, material);
+            heartMesh.position.set((Math.random()-0.5)*60, (Math.random()-0.5)*60, (Math.random()-0.5)*60);
+            heartMesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+            
+            heartMesh.userData = {
+                speedY: 0.005 + Math.random() * 0.01,
+                rotSpeed: (Math.random() - 0.5) * 0.02
+            };
+            
+            scene.add(heartMesh);
+            hearts.push(heartMesh);
+        }
+
+        scene.add(new THREE.PointLight(0xffffff, 1.2, 100));
+        scene.add(new THREE.AmbientLight(0x404040));
+        camera.position.z = 30;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+            hearts.forEach((h, i) => {
+                h.rotation.y += h.userData.rotSpeed;
+                h.position.y += Math.sin(time + i) * 0.008;
+                h.position.x += Math.cos(time + i) * 0.004;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 3. LÓGICA DE TEXTOS
+        async function iniciarFrases() {
+            const frases = document.querySelectorAll('.frase');
+            const esperar = ms => new Promise(res => setTimeout(res, ms));
+            let index = 0;
+
+            while (true) {
+                frases[index].style.opacity = 1;
+                await esperar(4500);
+                
+                if (index === frases.length - 1) {
+                    await esperar(5000); 
+                }
+
+                frases[index].style.opacity = 0;
+                await esperar(2000);
+                
+                index = (index + 1) % frases.length;
+            }
+        }
+        iniciarFrases();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
